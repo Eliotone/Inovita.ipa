@@ -54,6 +54,10 @@ struct HomeView: View {
     @State private var showProfile = false
     @State private var showInjury = false
     @State private var showBook = false
+    @State private var showAdd = false
+    @State private var openDevice: Device?
+    @AppStorage("presentationMode") private var presentationMode = true
+    @AppStorage("addedDevices") private var addedRaw = ""
 
     var body: some View {
         VStack(spacing: 0) {
@@ -61,8 +65,12 @@ struct HomeView: View {
 
             ScrollView {
                 VStack(spacing: 18) {
-                    topCards
-                    shortcuts
+                    if presentationMode {
+                        topCards
+                        shortcuts
+                    } else {
+                        devicesSection
+                    }
                     Spacer(minLength: 40)
                     centerMessage
                     Spacer(minLength: 24)
@@ -80,6 +88,46 @@ struct HomeView: View {
         .sheet(isPresented: $showProfile) { PlaceholderDetail(title: "Profil utilisateur") }
         .sheet(isPresented: $showInjury) { InjuryDurationView() }
         .sheet(isPresented: $showBook) { BookView() }
+        .sheet(isPresented: $showAdd) { AddDeviceView(addedRaw: $addedRaw) }
+        .sheet(item: $openDevice) { d in PlaceholderDetail(title: d.name) }
+    }
+
+    private var devicesSection: some View {
+        VStack(spacing: 18) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 14), GridItem(.flexible(), spacing: 14)], spacing: 14) {
+                ForEach(Device.added(from: addedRaw)) { d in
+                    Button {
+                        if d.name == "Vitalis" { showMinerals = true } else { openDevice = d }
+                    } label: {
+                        ShortcutCard(icon: d.icon, iconColor: d.tint, gradient: d.gradient,
+                                     title: d.name, subtitle: d.subtitle)
+                    }
+                    .buttonStyle(CardButtonStyle())
+                    .contextMenu {
+                        Button(role: .destructive) {
+                            addedRaw = Device.removing(d, from: addedRaw)
+                        } label: { Label("Retirer", systemImage: "trash") }
+                    }
+                }
+            }
+
+            Button { showAdd = true } label: {
+                VStack(spacing: 8) {
+                    Image(systemName: "plus")
+                        .font(.system(size: 30, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 70, height: 70)
+                        .background(Theme.barGradient, in: Circle())
+                        .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
+                    Text("Ajouter un appareil")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Theme.accent)
+                }
+                .padding(.top, 6)
+            }
+            .buttonStyle(CardButtonStyle())
+        }
+        .padding(.horizontal, 16)
     }
 
     private var header: some View {
@@ -362,9 +410,18 @@ struct SidePanelView: View {
 struct SettingsView: View {
     @Binding var isDarkMode: Bool
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("presentationMode") private var presentationMode = true
     var body: some View {
         NavigationStack {
             List {
+                Section {
+                    Toggle(isOn: $presentationMode) { Label("Mode présentation", systemImage: "play.rectangle.fill") }
+                        .tint(Theme.accent)
+                } header: {
+                    Text("Démonstration")
+                } footer: {
+                    Text("Activé : l'application affiche de fausses données. Désactivé : seul le bouton + permet d'ajouter des appareils.")
+                }
                 Section("Apparence") {
                     Toggle(isOn: $isDarkMode) { Label("Mode sombre", systemImage: "moon.fill") }
                         .tint(Theme.accent)
