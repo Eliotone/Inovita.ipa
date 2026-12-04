@@ -1,14 +1,13 @@
 import SwiftUI
 
-// Chip health page (dark style), opened from the "Minéraux" shortcut.
-
-private let chipGreen = Color(red: 0.50, green: 0.85, blue: 0.60)
+// Vitalis page, opened from the "Vitalis" shortcut. Uses the app theme.
 
 private extension View {
     func chipCard() -> some View {
         self
-            .background(RoundedRectangle(cornerRadius: 18).fill(Color.white.opacity(0.05)))
-            .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.white.opacity(0.12), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 20)
+                .fill(Color(light: .white, dark: Color(hex: 0x1c2226))))
+            .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
     }
 }
 
@@ -22,28 +21,22 @@ struct ChipView: View {
     @State private var autoMeasure = true
 
     var body: some View {
-        ZStack {
-            LinearGradient(colors: [Color(red: 0.10, green: 0.11, blue: 0.12),
-                                    Color(red: 0.03, green: 0.03, blue: 0.04)],
-                           startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                topBar
-                ScrollView(showsIndicators: false) {
-                    VStack(spacing: 12) {
-                        if tab == 0 { homeContent }
-                        else if tab == 1 { historyContent }
-                        else { settingsContent }
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.top, 10)
-                    .padding(.bottom, 20)
+        VStack(spacing: 0) {
+            topBar
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 12) {
+                    if tab == 0 { homeContent }
+                    else if tab == 1 { historyContent }
+                    else { settingsContent }
                 }
-                tabBar
+                .padding(.horizontal, 16)
+                .padding(.top, 18)
+                .padding(.bottom, 20)
             }
+            tabBar
         }
-        .preferredColorScheme(.dark)
+        .background(Theme.background)
+        .ignoresSafeArea(edges: .top)
         .onAppear {
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
         }
@@ -56,7 +49,7 @@ struct ChipView: View {
             HStack(spacing: 14) {
                 HStack(spacing: 3) {
                     ForEach(Array([14.0, 26.0, 18.0, 32.0, 12.0].enumerated()), id: \.offset) { _, h in
-                        Capsule().fill(Color.white.opacity(0.85)).frame(width: 2, height: CGFloat(h))
+                        Capsule().fill(Color.white.opacity(0.9)).frame(width: 2, height: CGFloat(h))
                     }
                 }
                 Text("INOVITEC")
@@ -70,14 +63,20 @@ struct ChipView: View {
                         .font(.headline)
                         .foregroundStyle(.white)
                         .frame(width: 40, height: 40)
-                        .background(Circle().fill(Color.white.opacity(0.08)))
+                        .background(Circle().fill(Color.white.opacity(0.25)))
                 }
                 Spacer()
             }
         }
         .padding(.horizontal, 16)
-        .padding(.top, 8)
-        .padding(.bottom, 10)
+        .padding(.top, 58)
+        .padding(.bottom, 20)
+        .frame(maxWidth: .infinity)
+        .background(
+            Theme.headerGradient
+                .clipShape(RoundedCorner(radius: 30, corners: [.bottomLeft, .bottomRight]))
+                .shadow(color: .black.opacity(0.2), radius: 8, y: 4)
+        )
     }
 
     // MARK: Accueil
@@ -85,51 +84,51 @@ struct ChipView: View {
     private var homeContent: some View {
         VStack(spacing: 12) {
             HStack(spacing: 18) {
-                iconCircle("waveform.path.ecg", size: 64, scaled: true)
+                iconCircle("waveform.path.ecg", tint: Theme.forest, size: 64, scaled: true)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("État de santé").font(.title3).foregroundStyle(.white)
-                    Text("Normal").font(.title3.weight(.medium)).foregroundStyle(chipGreen)
+                    Text("État de santé").font(.title3).foregroundStyle(.primary)
+                    Text("Normal").font(.title3.weight(.semibold)).foregroundStyle(Theme.accent)
                 }
                 Spacer()
             }
             .padding(16)
-            .chipCard()
+            .background(Theme.mineralsGradient, in: RoundedRectangle(cornerRadius: 20))
+            .shadow(color: .black.opacity(0.10), radius: 6, y: 3)
 
-            metric(icon: "thermometer.medium", title: "Température", value: "36,6 °C", status: "Normal")
-            metric(icon: "heart", title: "Fréquence cardiaque", value: "72 bpm", status: "Normal")
-            metric(icon: "lungs.fill", title: "Oxygène (SpO₂)", value: "98 %", status: "Normal")
-            metric(icon: "microbe", title: "Aucune infection détectée", value: "Analyse en cours...", status: nil, boldTitle: true)
-            metric(icon: "heart.circle", title: "Aucune anomalie détectée", value: "Tout est stable", status: nil, boldTitle: true)
+            metric(icon: "thermometer.medium", tint: Theme.sun, title: "Température", value: "36,6 °C", status: "Normal")
+            metric(icon: "heart", tint: Theme.roseBar, title: "Fréquence cardiaque", value: "72 bpm", status: "Normal")
+            metric(icon: "lungs.fill", tint: Theme.cyanInk, title: "Oxygène (SpO₂)", value: "98 %", status: "Normal")
+            metric(icon: "microbe", tint: Theme.lime, title: "Aucune infection détectée", value: "Analyse en cours...", status: nil, boldTitle: true)
+            metric(icon: "heart.circle", tint: Theme.sage, title: "Aucune anomalie détectée", value: "Tout est stable", status: nil, boldTitle: true)
         }
     }
 
-    private func iconCircle(_ name: String, size: CGFloat, scaled: Bool = false) -> some View {
+    private func iconCircle(_ name: String, tint: Color, size: CGFloat, scaled: Bool = false) -> some View {
         ZStack {
-            Circle().stroke(Color.white.opacity(0.3), lineWidth: 1.5)
+            Circle().fill(tint.opacity(0.28))
             Image(systemName: name)
                 .font(.system(size: size * 0.42))
-                .foregroundStyle(.white)
+                .foregroundStyle(tint)
                 .scaleEffect(scaled && pulse ? 1.12 : 1)
         }
         .frame(width: size, height: size)
     }
 
-    private func metric(icon: String, title: String, value: String, status: String?, boldTitle: Bool = false) -> some View {
+    private func metric(icon: String, tint: Color, title: String, value: String, status: String?, boldTitle: Bool = false) -> some View {
         HStack(spacing: 14) {
-            iconCircle(icon, size: 46)
+            iconCircle(icon, tint: tint, size: 46)
             VStack(alignment: .leading, spacing: 3) {
                 Text(title)
                     .font(.subheadline.weight(boldTitle ? .semibold : .regular))
-                    .foregroundStyle(.white)
-                Text(value).font(.subheadline).foregroundStyle(.white.opacity(0.65))
+                    .foregroundStyle(.primary)
+                Text(value).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
             if let status {
-                Text(status).font(.caption).foregroundStyle(chipGreen)
+                Text(status).font(.caption.weight(.semibold)).foregroundStyle(Theme.accent)
             }
         }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 14)
+        .padding(14)
         .chipCard()
     }
 
@@ -158,7 +157,7 @@ struct ChipView: View {
     private func sectionTitle(_ text: String) -> some View {
         Text(text)
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.white.opacity(0.55))
+            .foregroundStyle(.secondary)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)
     }
@@ -167,11 +166,11 @@ struct ChipView: View {
         HStack(spacing: 14) {
             Text(e.time)
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(.white.opacity(0.55))
+                .foregroundStyle(.secondary)
                 .frame(width: 44, alignment: .leading)
-            Text(e.title).font(.subheadline).foregroundStyle(.white)
+            Text(e.title).font(.subheadline).foregroundStyle(.primary)
             Spacer()
-            Text(e.value).font(.subheadline.weight(.medium)).foregroundStyle(chipGreen)
+            Text(e.value).font(.subheadline.weight(.semibold)).foregroundStyle(Theme.accent)
         }
         .padding(14)
         .chipCard()
@@ -181,37 +180,37 @@ struct ChipView: View {
 
     private var settingsContent: some View {
         VStack(spacing: 12) {
-            settingRow(icon: "cpu", title: "Puce connectée", detail: "Inovitec Chip · A1B2")
-            settingRow(icon: "battery.75", title: "Batterie de la puce", detail: "87 %")
-            toggleRow(icon: "bell.fill", title: "Alertes de santé", isOn: $alerts)
-            toggleRow(icon: "timer", title: "Mesure automatique", isOn: $autoMeasure)
-            settingRow(icon: "clock.arrow.circlepath", title: "Fréquence des mesures", detail: "Toutes les 15 min")
-            settingRow(icon: "arrow.triangle.2.circlepath", title: "Synchroniser maintenant", detail: "")
+            settingRow(icon: "cpu", tint: Theme.forest, title: "Puce connectée", detail: "Inovitec Chip · A1B2")
+            settingRow(icon: "battery.75", tint: Theme.lime, title: "Batterie de la puce", detail: "87 %")
+            toggleRow(icon: "bell.fill", tint: Theme.sun, title: "Alertes de santé", isOn: $alerts)
+            toggleRow(icon: "timer", tint: Theme.cyanInk, title: "Mesure automatique", isOn: $autoMeasure)
+            settingRow(icon: "clock.arrow.circlepath", tint: Theme.roseBar, title: "Fréquence des mesures", detail: "Toutes les 15 min")
+            settingRow(icon: "arrow.triangle.2.circlepath", tint: Theme.sage, title: "Synchroniser maintenant", detail: "")
         }
     }
 
-    private func settingRow(icon: String, title: String, detail: String) -> some View {
+    private func settingRow(icon: String, tint: Color, title: String, detail: String) -> some View {
         Button {} label: {
             HStack(spacing: 14) {
-                iconCircle(icon, size: 42)
-                Text(title).font(.subheadline).foregroundStyle(.white)
+                iconCircle(icon, tint: tint, size: 42)
+                Text(title).font(.subheadline).foregroundStyle(.primary)
                 Spacer()
                 if !detail.isEmpty {
-                    Text(detail).font(.caption).foregroundStyle(.white.opacity(0.55))
+                    Text(detail).font(.caption).foregroundStyle(.secondary)
                 }
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.white.opacity(0.4))
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
             }
             .padding(14)
             .chipCard()
         }
     }
 
-    private func toggleRow(icon: String, title: String, isOn: Binding<Bool>) -> some View {
+    private func toggleRow(icon: String, tint: Color, title: String, isOn: Binding<Bool>) -> some View {
         HStack(spacing: 14) {
-            iconCircle(icon, size: 42)
-            Text(title).font(.subheadline).foregroundStyle(.white)
+            iconCircle(icon, tint: tint, size: 42)
+            Text(title).font(.subheadline).foregroundStyle(.primary)
             Spacer()
-            Toggle("", isOn: isOn).labelsHidden().tint(chipGreen)
+            Toggle("", isOn: isOn).labelsHidden().tint(Theme.accent)
         }
         .padding(14)
         .chipCard()
@@ -220,24 +219,26 @@ struct ChipView: View {
     // MARK: Tab bar
 
     private var tabBar: some View {
-        HStack {
+        HStack(spacing: 0) {
             tabItem(0, "house.fill", "Accueil")
             tabItem(1, "clock", "Historique")
             tabItem(2, "gearshape", "Paramètres")
         }
-        .padding(.top, 10)
-        .padding(.bottom, 6)
-        .background(Color.black.opacity(0.5))
-        .overlay(Rectangle().fill(Color.white.opacity(0.1)).frame(height: 1), alignment: .top)
+        .padding(.vertical, 14)
+        .background(Theme.barGradient, in: RoundedRectangle(cornerRadius: 28))
+        .shadow(color: .black.opacity(0.25), radius: 8, y: 4)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 18)
+        .padding(.top, 8)
     }
 
     private func tabItem(_ index: Int, _ icon: String, _ title: String) -> some View {
         Button { tab = index } label: {
             VStack(spacing: 4) {
                 Image(systemName: icon).font(.title3)
-                Text(title).font(.caption)
+                Text(title).font(.caption2.weight(.semibold))
             }
-            .foregroundStyle(tab == index ? Color.white : Color.white.opacity(0.5))
+            .foregroundStyle(tab == index ? Color.white : Color.white.opacity(0.55))
             .frame(maxWidth: .infinity)
         }
     }
