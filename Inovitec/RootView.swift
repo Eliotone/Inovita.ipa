@@ -75,8 +75,8 @@ struct HomeView: View {
         .background(Theme.background)
         .ignoresSafeArea(edges: .top)
         .fullScreenCover(isPresented: $showMinerals) { ChipView() }
-        .sheet(isPresented: $showDrink) { PlaceholderDetail(title: "Hydratation") }
-        .sheet(isPresented: $showHeating) { PlaceholderDetail(title: "Mode Chauffage") }
+        .sheet(isPresented: $showDrink) { PlaceholderDetail(title: "AquaSync") }
+        .sheet(isPresented: $showHeating) { PlaceholderDetail(title: "Adapta") }
         .sheet(isPresented: $showProfile) { PlaceholderDetail(title: "Profil utilisateur") }
         .sheet(isPresented: $showInjury) { InjuryDurationView() }
         .sheet(isPresented: $showBook) { BookView() }
@@ -122,12 +122,12 @@ struct HomeView: View {
             VStack(spacing: 14) {
                 Button { showDrink = true } label: {
                     InfoCard(icon: "waterbottle.fill", iconColor: Theme.roseBar, gradient: Theme.drinkGradient,
-                             title: "Restant à boire", value: "389ml", progress: 0.45, progressColor: Theme.roseBar)
+                             title: "AquaSync", value: "389ml", progress: 0.45, progressColor: Theme.roseBar)
                 }.buttonStyle(CardButtonStyle())
 
                 Button { showHeating = true } label: {
                     InfoCard(icon: "thermometer.medium", iconColor: Theme.cyanInk, gradient: Theme.heatGradient,
-                             title: "Mode Chauffage", value: "21°C", progress: nil, progressColor: .clear)
+                             title: "Adapta", value: "21°C", progress: nil, progressColor: .clear)
                 }.buttonStyle(CardButtonStyle())
             }
         }
@@ -212,7 +212,7 @@ struct MineralsCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 Image(systemName: "drop.fill").foregroundStyle(Theme.titleInk)
-                Text("Minéraux").font(.headline).foregroundStyle(Theme.titleInk)
+                Text("Vitalis").font(.headline).foregroundStyle(Theme.titleInk)
                 Spacer()
                 Image(systemName: "chevron.right").foregroundStyle(.secondary)
             }
