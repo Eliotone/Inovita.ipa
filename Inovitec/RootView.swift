@@ -74,7 +74,7 @@ struct HomeView: View {
         }
         .background(Theme.background)
         .ignoresSafeArea(edges: .top)
-        .sheet(isPresented: $showMinerals) { PlaceholderDetail(title: "Minéraux") }
+        .fullScreenCover(isPresented: $showMinerals) { ChipView() }
         .sheet(isPresented: $showDrink) { PlaceholderDetail(title: "Hydratation") }
         .sheet(isPresented: $showHeating) { PlaceholderDetail(title: "Mode Chauffage") }
         .sheet(isPresented: $showProfile) { PlaceholderDetail(title: "Profil utilisateur") }
